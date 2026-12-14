@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DigestSend</title>
+<meta name="claude:search" content="Marketing site prototype for DigestSend, a B2B SaaS tool that compiles GitHub, Linear, Jira and Slack activity into automated team email digests. Visitors can click through an interactive dashboard mockup, toggle sources and schedule, compare pricing tiers, and open sign-up, login and legal modals. Clean light-mode developer-tool look in the style of Linear or Vercel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['"JetBrains Mono"','ui-monospace','monospace']},colors:{brand:{50:'#EFF6FF',100:'#DBEAFE',500:'#3B82F6',600:'#2563EB',700:'#1D4ED8'},ink:'#0F172A',line:'#E5E7EB',surf:'#F9FAFB'}}}}
+</script>
+<style>
+/* VOICE calm, precise developer tool · IDEA the digest email itself · PICTURE live app mockup · COLOUR white/off-white, slate ink, #2563EB · TYPE Inter + JetBrains Mono */
+:root{color-scheme:light}
+*{min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{overflow-x:clip;-webkit-font-smoothing:antialiased}
+.tog{width:36px;height:20px;border-radius:999px;background:#CBD5E1;position:relative;transition:background .15s;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.tog[aria-checked=true]{background:#2563EB}.tog[aria-checked=true]::after{transform:translateX(16px)}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
+.modal.open{display:flex}
+.modal>div{animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.legal h3{font-weight:600;color:#0F172A;margin:20px 0 6px;font-size:15px}.legal p,.legal li{font-size:14px;line-height:1.65;color:#334155}.legal ul{list-style:disc;padding-left:20px;margin:6px 0}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+.fade{animation:fd .25s ease-out}@keyframes fd{from{opacity:.3}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="bg-white text-ink font-sans">
+
+<!-- NAV -->
+<header class="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-line">
+  <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <a href="#top" class="flex items-center gap-2.5 shrink-0" aria-label="DigestSend home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><path d="M8 10h12M8 16h16M8 22h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23.5" cy="22" r="2.6" fill="#93C5FD"/></svg>
+      <span class="font-semibold tracking-tight text-[17px]">DigestSend</span>
+    </a>
+    <div class="hidden md:flex items-center gap-7 text-sm text-slate-600">
+      <a href="#product" class="hover:text-ink">Product</a>
+      <a href="#integrations" class="hover:text-ink">Integrations</a>
+      <a href="#how-it-works" class="hover:text-ink">How it works</a>
+      <a href="#pricing" class="hover:text-ink">Pricing</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <button data-open="login" class="hidden sm:inline-flex h-9 px-3 items-center text-sm font-medium text-slate-700 hover:text-ink rounded-md">Log in</button>
+      <button data-open="signup" class="inline-flex h-9 px-3.5 items-center text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-md shadow-sm">Start free trial</button>
+      <button id="menuBtn" class="md:hidden h-9 w-9 inline-flex items-center justify-center rounded-md border border-line" aria-label="Open menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobileMenu" class="hidden md:hidden border-t border-line bg-white px-4 py-3 space-y-1 text-sm">
+    <a href="#product" class="block py-2">Product</a><a href="#integrations" class="block py-2">Integrations</a><a href="#how-it-works" class="block py-2">How it works</a><a href="#pricing" class="block py-2">Pricing</a>
+    <button data-open="login" class="block w-full text-left py-2 font-medium">Log in</button>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 -z-10" style="background:radial-gradient(60% 50% at 50% 0%,#EFF6FF 0%,#fff 70%)"></div>
+  <div class="absolute inset-0 -z-10 opacity-[.5]" style="background-image:linear-gradient(#E5E7EB 1px,transparent 1px),linear-gradient(90deg,#E5E7EB 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 75%)"></div>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 text-center">
+    <span class="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 font-mono text-[11px] font-medium text-brand-700">
+      <span class="h-1.5 w-1.5 rounded-full bg-brand-600 animate-pulse"></span>PUBLIC BETA • AUTOMATED WORKSPACE DIGESTS
+    </span>
+    <h1 class="mt-6 text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight leading-[1.06]" style="text-wrap:balance">Turn noisy team updates into calm, automated product digests.</h1>
+    <p class="mt-5 text-lg text-slate-600 max-w-2xl mx-auto" style="text-wrap:pretty">Connect Linear, GitHub, and Slack to automatically compile daily or weekly progress summaries for your engineering and product teams.</p>
+    <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+      <button data-open="signup" class="h-11 px-5 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm inline-flex items-center justify-center gap-2">Create Workspace
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <a href="#product" class="h-11 px-5 rounded-md border border-line bg-white hover:bg-surf font-medium inline-flex items-center justify-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>View Live Demo</a>
+    </div>
+    <p class="mt-6 text-[13px] text-slate-500">Free for teams up to 5 members • No credit card required • SOC2-ready architecture</p>
+  </div>
+</section>
+
+<!-- PRODUCT MOCKUP -->
+<section id="product" class="px-4 sm:px-6 pb-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="rounded-xl border border-line bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,.25)] overflow-hidden">
+      <div class="h-10 bg-surf border-b border-line flex items-center gap-3 px-4">
+        <div class="flex gap-1.5"><span class="h-3 w-3 rounded-full bg-[#FF5F57]"></span><span class="h-3 w-3 rounded-full bg-[#FEBC2E]"></span><span class="h-3 w-3 rounded-full bg-[#28C840]"></span></div>
+        <div class="flex-1 flex justify-center"><div class="font-mono text-[11px] text-slate-500 bg-white border border-line rounded-md px-3 py-1 truncate max-w-xs w-full text-center">app.digestsend.com/acme-engineering/digests</div></div>
+        <span class="hidden sm:block w-12"></span>
+      </div>
+      <div class="grid lg:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.1fr)] md:grid-cols-[200px_minmax(0,1fr)]">
+        <!-- sidebar -->
+        <aside class="border-b md:border-b-0 md:border-r border-line bg-surf p-3">
+          <button id="wsBtn" class="w-full flex items-center gap-2 rounded-md px-2 py-2 hover:bg-white border border-transparent hover:border-line text-left">
+            <span class="h-6 w-6 rounded bg-ink text-white text-[11px] font-semibold grid place-items-center">AE</span>
+            <span class="text-sm font-medium flex-1 truncate">Acme Engineering</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg>
+          </button>
+          <div id="wsMenu" class="hidden mt-1 rounded-md border border-line bg-white shadow-sm text-sm p-1">
+            <button data-ws="Acme Engineering" data-ab="AE" class="w-full text-left px-2 py-1.5 rounded hover:bg-surf">Acme Engineering</button>
+            <button data-ws="Acme Product" data-ab="AP" class="w-full text-left px-2 py-1.5 rounded hover:bg-surf">Acme Product</button>
+            <button data-ws="Acme Platform" data-ab="PL" class="w-full text-left px-2 py-1.5 rounded hover:bg-surf">Acme Platform</button>
+          </div>
+          <nav id="appNav" class="mt-3 flex md:flex-col gap-1 overflow-x-auto text-sm"></nav>
+          <p class="hidden md:block mt-6 px-2 text-[11px] text-slate-400">Sample workspace data</p>
+        </aside>
+        <!-- center panel -->
+        <div id="panel" class="p-5 border-b lg:border-b-0 lg:border-r border-line"></div>
+        <!-- preview -->
+        <div class="p-5 bg-surf md:col-span-2 lg:col-span-1">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold">Email Digest Preview</h3>
+            <span id="pvBadge" class="font-mono text-[11px] text-brand-700 bg-brand-50 border border-brand-100 rounded px-2 py-0.5"></span>
+          </div>
+          <div id="preview" class="rounded-lg border border-line bg-white shadow-sm"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<section id="integrations" class="bg-surf border-y border-line px-4 sm:px-6 py-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="max-w-2xl">
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Native OAuth integrations</h2>
+      <p class="mt-3 text-slate-600">Read-only access to the tools your team already lives in. DigestSend never writes to your repositories, issues or channels.</p>
+    </div>
+    <div id="intGrid" class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="px-4 sm:px-6 py-20">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight max-w-2xl">From scattered activity to one clear summary</h2>
+    <ol id="steps" class="mt-10 grid md:grid-cols-3 gap-4"></ol>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="bg-surf border-y border-line px-4 sm:px-6 py-20">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+      <div><h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Simple, per-workspace pricing</h2>
+      <p class="mt-3 text-slate-600">Start free. Upgrade when your team grows.</p></div>
+      <div class="inline-flex rounded-lg border border-line bg-white p-1 text-sm self-start" role="tablist">
+        <button data-bill="m" class="bill h-9 px-4 rounded-md font-medium">Monthly</button>
+        <button data-bill="a" class="bill h-9 px-4 rounded-md font-medium">Annual <span class="ml-1 text-[11px] text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5">Save 20%</span></button>
+      </div>
+    </div>
+    <div id="plans" class="mt-10 grid md:grid-cols-3 gap-4"></div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="px-4 sm:px-6 pt-14 pb-8">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10">
+    <div>
+      <div class="flex items-center gap-2.5"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><path d="M8 10h12M8 16h16M8 22h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23.5" cy="22" r="2.6" fill="#93C5FD"/></svg><span class="font-semibold">DigestSend</span></div>
+      <p class="mt-3 text-sm text-slate-600">Automated engineering &amp; product digests for modern teams.</p>
+      <div class="mt-4 space-y-1 text-sm">
+        <p>Support: <a class="text-brand-600 hover:underline" href="mailto:support@digestsend.com">support@digestsend.com</a></p>
+      </div>
+    </div>
+    <div class="md:justify-self-end">
+      <h4 class="text-sm font-semibold">Legal</h4>
+      <ul class="mt-3 space-y-2 text-sm text-slate-600">
+        <li><button data-legal="privacy" class="hover:text-ink">Privacy Policy</button></li>
+        <li><button data-legal="terms" class="hover:text-ink">Terms of Service</button></li>
+        <li><button data-legal="aup" class="hover:text-ink">Acceptable Use Policy</button></li>
+      </ul>
+    </div>
+  </div>
+  <div class="max-w-6xl mx-auto mt-10 pt-6 border-t border-line text-[13px] text-slate-500">© 2026 DigestSend. All rights reserved.</div>
+</footer>
+
+<!-- SIGNUP MODAL -->
+<div id="m-signup" class="modal" role="dialog" aria-modal="true" aria-labelledby="suTitle">
+  <div class="w-full max-w-md rounded-xl bg-white border border-line shadow-2xl">
+    <div id="suForm" class="p-6">
+      <div class="flex items-start justify-between"><div><h2 id="suTitle" class="text-lg font-semibold">Create your workspace</h2><p class="text-sm text-slate-500 mt-1">Free for teams up to 5 members.</p></div><button data-close class="h-8 w-8 grid place-items-center rounded-md hover:bg-surf" aria-label="Close">✕</button></div>
+      <form id="signupForm" class="mt-5 space-y-3.5" novalidate>
+        <label class="block"><span class="text-sm font-medium">Full Name</span><input id="suName" autocomplete="name" class="mt-1 w-full h-10 rounded-md border border-line px-3 text-base sm:text-sm" placeholder="Jordan Lee"></label>
+        <label class="block"><span class="text-sm font-medium">Work Email</span><input id="suEmail" type="email" autocomplete="email" class="mt-1 w-full h-10 rounded-md border border-line px-3 text-base sm:text-sm" placeholder="jordan@company.com"></label>
+        <label class="block"><span class="text-sm font-medium">Workspace Name</span>
+          <div class="mt-1 flex rounded-md border border-line overflow-hidden"><span class="px-3 flex items-center bg-surf text-slate-500 font-mono text-xs border-r border-line">digestsend.com/</span><input id="suWs" class="flex-1 h-10 px-3 font-mono text-base sm:text-sm outline-none" placeholder="acme-team"></div></label>
+        <label class="block"><span class="text-sm font-medium">Password</span><input id="suPw" type="password" autocomplete="new-password" class="mt-1 w-full h-10 rounded-md border border-line px-3 text-base sm:text-sm" placeholder="At least 8 characters"></label>
+        <label class="flex gap-2.5 items-start text-[13px] text-slate-600 pt-1"><input id="suAgree" type="checkbox" class="mt-0.5 h-4 w-4 accent-[#2563EB]">
+          <span>I agree to the <button type="button" data-legal="terms" class="text-brand-600 hover:underline">Terms of Service</button> and <button type="button" data-legal="privacy" class="text-brand-600 hover:underline">Privacy Policy</button>, and confirm I am creating an account for my team.</span></label>
+        <p id="suErr" class="hidden text-[13px] text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2"></p>
+        <button class="w-full h-10 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-medium inline-flex items-center justify-center gap-2" id="suBtn" type="button">Create Workspace</button>
+      </form>
+      <p class="mt-4 text-center text-sm text-slate-500">Already have an account? <button data-switch="login" class="text-brand-600 font-medium hover:underline">Log in</button></p>
+    </div>
+    <div id="suDone" class="hidden p-8 text-center">
+      <div class="mx-auto h-12 w-12 rounded-full bg-brand-50 grid place-items-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+      <h2 class="mt-4 text-lg font-semibold">Check your inbox!</h2>
+      <p class="mt-2 text-sm text-slate-600">We sent a verification link to <span id="suSent" class="font-medium text-ink break-all"></span> to activate your DigestSend workspace.</p>
+      <button data-close class="mt-6 h-10 px-5 rounded-md border border-line hover:bg-surf text-sm font-medium">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="m-login" class="modal" role="dialog" aria-modal="true" aria-labelledby="liTitle">
+  <div class="w-full max-w-sm rounded-xl bg-white border border-line shadow-2xl p-6">
+    <div class="flex items-start justify-between"><h2 id="liTitle" class="text-lg font-semibold">Log in to DigestSend</h2><button data-close class="h-8 w-8 grid place-items-center rounded-md hover:bg-surf" aria-label="Close">✕</button></div>
+    <form id="loginForm" class="mt-5 space-y-3.5" novalidate>
+      <label class="block"><span class="text-sm font-medium">Email</span><input id="liEmail" type="email" autocomplete="email" class="mt-1 w-full h-10 rounded-md border border-line px-3 text-base sm:text-sm" placeholder="you@company.com"></label>
+      <label class="block"><span class="flex justify-between text-sm font-medium">Password <button type="button" id="forgot" class="text-brand-600 font-normal hover:underline">Forgot?</button></span><input id="liPw" type="password" autocomplete="current-password" class="mt-1 w-full h-10 rounded-md border border-line px-3 text-base sm:text-sm"></label>
+      <p id="liMsg" class="hidden text-[13px] rounded-md px-3 py-2 border"></p>
+      <button id="liBtn" type="button" class="w-full h-10 rounded-md bg-ink hover:bg-slate-800 text-white font-medium">Log in</button>
+    </form>
+    <p class="mt-4 text-center text-sm text-slate-500">New to DigestSend? <button data-switch="signup" class="text-brand-600 font-medium hover:underline">Create a workspace</button></p>
+  </div>
+</div>
+
+<!-- LEGAL MODAL -->
+<div id="m-legal" class="modal" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+  <div class="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-xl bg-white border border-line shadow-2xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-line"><div><h2 id="lgTitle" class="text-lg font-semibold"></h2><p class="text-xs text-slate-500">Last updated: December 1, 2026</p></div><button data-close class="h-8 w-8 grid place-items-center rounded-md hover:bg-surf" aria-label="Close">✕</button></div>
+    <div id="lgBody" class="legal px-6 pb-6 overflow-y-auto"></div>
+    <div class="px-6 py-3 border-t border-line flex justify-end"><button data-close class="h-9 px-4 rounded-md bg-ink text-white text-sm font-medium">Close</button></div>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden rounded-lg bg-ink text-white text-sm px-4 py-2.5 shadow-lg"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic={
+ gh:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>',
+ li:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 15.6l2.8 2.8M4 11.5l8.5 8.5M5.6 7.2l11.2 11.2M8 4.8l11.2 11.2"/></svg>',
+ ji:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8l4 4-4 4-4-4z"/></svg>',
+ sl:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3v8M15 13v8M3 15h8M13 9h8"/></svg>',
+ mail:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+ plug:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg>',
+ users:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>',
+ log:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>'
+};
+
+/* ---------- Mockup state ---------- */
+const st={view:'digests',ws:'Acme Engineering',freq:'daily',src:{gh:true,li:true,sl:false}};
+const SRC=[{k:'gh',name:'GitHub Commits',sub:'acme/api, acme/web',icon:ic.gh},{k:'li',name:'Linear Issues',sub:'ENG, PLAT teams',icon:ic.li},{k:'sl',name:'Slack Highlights',sub:'#eng-releases, #incidents',icon:ic.sl}];
+const NAV=[['digests','Digests',ic.mail],['sources','Connected Sources',ic.plug],['team','Team Members',ic.users],['logs','Delivery Logs',ic.log]];
+const TEAM=[['Maya Chen','Engineering Manager','Daily'],['Tom Okafor','Backend Engineer','Weekly'],['Priya Nair','Product Manager','Daily'],['Luis Ortega','Frontend Engineer','Paused']];
+const LOGS=[['Dec 11, 09:00','Daily digest','14 recipients','Delivered'],['Dec 10, 09:00','Daily digest','14 recipients','Delivered'],['Dec 9, 09:00','Daily digest','13 recipients','Delivered'],['Dec 5, 16:00','Weekly digest','14 recipients','Delivered'],['Dec 4, 09:02','Daily digest','1 recipient','Bounced (mailbox full)']];
+const CONTENT={
+ gh:{t:'GitHub',d:{daily:['<b>12 PRs merged</b> across acme/api and acme/web','Release <code>v2.14.0</code> tagged: rate-limit headers, faster cold starts','3 PRs awaiting review for more than 48h'],weekly:['<b>58 PRs merged</b>, 4 releases shipped (v2.11 → v2.14)','Median time to merge dropped from 31h to 22h','Largest change: billing service migrated to Postgres 16']}},
+ li:{t:'Linear',d:{daily:['<b>9 issues completed</b> in cycle 42 (ENG-1182, ENG-1190…)','Blocker: PLAT-311 waiting on security review','2 new bugs triaged as high priority'],weekly:['Cycle 42 closed at <b>86% completion</b> (37 of 43 issues)','3 issues carried over to cycle 43','Project “SSO for Enterprise” moved to In Review']}},
+ sl:{t:'Slack',d:{daily:['#incidents: elevated 5xx on EU edge resolved in 18 min','#eng-releases: v2.14.0 rollout reached 100%'],weekly:['5 key threads summarized from #eng-releases and #incidents','Decision recorded: freeze non-critical deploys Dec 22 – Jan 2']}}
+};
+function renderNav(){
+  $('#appNav').innerHTML=NAV.map(([k,l,i])=>`<button data-view="${k}" class="shrink-0 flex items-center gap-2 px-2 py-1.5 rounded-md text-left ${st.view===k?'bg-white border border-line text-ink font-medium shadow-sm':'text-slate-600 hover:bg-white border border-transparent'}">${i}<span class="whitespace-nowrap">${l}</span></button>`).join('');
+}
+function srcRow(s){return `<div class="flex items-center gap-3 rounded-lg border border-line p-3 ${st.src[s.k]?'bg-white':'bg-surf'}">
+  <span class="h-8 w-8 rounded-md border border-line bg-white grid place-items-center text-ink">${s.icon}</span>
+  <div class="flex-1"><p class="text-sm font-medium">${s.name}</p><p class="text-xs text-slate-500 font-mono truncate">${s.sub}</p></div>
+  <button class="tog" role="switch" aria-label="${s.name}" aria-checked="${st.src[s.k]}" data-src="${s.k}"></button></div>`}
+function renderPanel(){
+  const p=$('#panel');let h='';
+  if(st.view==='digests'){
+    h=`<div class="flex items-center justify-between"><h3 class="text-sm font-semibold">Engineering digest</h3><span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Active</span></div>
+    <p class="mt-4 text-xs font-medium text-slate-500">Sources</p><div class="mt-2 space-y-2">${SRC.map(srcRow).join('')}</div>
+    <p class="mt-5 text-xs font-medium text-slate-500">Frequency</p>
+    <div class="mt-2 grid grid-cols-2 gap-2 text-sm">${[['daily','Daily','at 9:00 AM'],['weekly','Weekly','on Fridays']].map(([k,a,b])=>`<button data-freq="${k}" class="rounded-lg border p-3 text-left ${st.freq===k?'border-brand-600 ring-1 ring-brand-600 bg-brand-50':'border-line hover:bg-surf'}"><span class="block font-medium">${a}</span><span class="text-xs text-slate-500">${b}</span></button>`).join('')}</div>
+    <button id="sendTest" class="mt-5 w-full h-9 rounded-md border border-line hover:bg-surf text-sm font-medium inline-flex items-center justify-center gap-2">${ic.mail}Send test to myself</button>`;
+  }else if(st.view==='sources'){
+    h=`<h3 class="text-sm font-semibold">Connected Sources</h3><p class="text-xs text-slate-500 mt-1">Read-only OAuth. Toggle to include in digests.</p><div class="mt-4 space-y-2">${SRC.map(srcRow).join('')}
+    <div class="flex items-center gap-3 rounded-lg border border-dashed border-line p-3"><span class="h-8 w-8 rounded-md border border-line grid place-items-center">${ic.ji}</span><div class="flex-1"><p class="text-sm font-medium">Jira</p><p class="text-xs text-slate-500">Not connected</p></div><button id="connectJira" class="h-8 px-3 rounded-md bg-ink text-white text-xs font-medium">Connect</button></div></div>`;
+  }else if(st.view==='team'){
+    h=`<div class="flex items-center justify-between"><h3 class="text-sm font-semibold">Team Members</h3><button id="invite" class="h-8 px-3 rounded-md bg-brand-600 text-white text-xs font-medium">Invite</button></div>
+    <ul class="mt-4 divide-y divide-line border border-line rounded-lg">${TEAM.map(([n,r,f])=>`<li class="flex items-center gap-3 p-3"><span class="h-8 w-8 rounded-full bg-slate-100 grid place-items-center text-xs font-semibold">${n.split(' ').map(x=>x[0]).join('')}</span><div class="flex-1"><p class="text-sm font-medium">${n}</p><p class="text-xs text-slate-500">${r}</p></div><span class="text-[11px] font-mono rounded px-2 py-0.5 ${f==='Paused'?'bg-slate-100 text-slate-500':'bg-brand-50 text-brand-700'}">${f}</span></li>`).join('')}</ul>
+    <p class="mt-3 text-xs text-slate-500">Each member controls their own cadence in notification settings.</p>`;
+  }else{
+    h=`<h3 class="text-sm font-semibold">Delivery Logs</h3><div class="mt-4 overflow-x-auto"><table class="w-full text-xs"><thead class="text-slate-500"><tr class="text-left"><th class="py-2 font-medium">Sent</th><th class="font-medium">Digest</th><th class="font-medium">Status</th></tr></thead><tbody class="divide-y divide-line">${LOGS.map(([t,d,r,s])=>`<tr><td class="py-2.5 font-mono whitespace-nowrap pr-3">${t}</td><td class="pr-3">${d}<span class="block text-slate-400">${r}</span></td><td><span class="whitespace-nowrap rounded px-1.5 py-0.5 ${s==='Delivered'?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}">${s}</span></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  p.innerHTML=`<div class="fade">${h}</div>`;
+}
+function renderPreview(){
+  const on=SRC.filter(s=>st.src[s.k]);
+  $('#pvBadge').textContent=st.freq==='daily'?'Daily · 9:00 AM':'Weekly · Fri';
+  const subj=st.freq==='daily'?`${st.ws} — Daily digest, Thu Dec 11`:`${st.ws} — Weekly digest, Dec 1–5`;
+  const body=on.length?on.map(s=>`<div class="pt-4"><p class="flex items-center gap-2 text-xs font-semibold text-slate-500">${s.icon.replace('18','14').replace('18','14')}${CONTENT[s.k].t}</p><ul class="mt-2 space-y-1.5">${CONTENT[s.k].d[st.freq].map(x=>`<li class="flex gap-2 text-[13px] leading-snug text-slate-700"><span class="mt-1.5 h-1 w-1 rounded-full bg-slate-400 flex-none"></span><span>${x}</span></li>`).join('')}</ul></div>`).join('')
+   :`<div class="py-10 text-center text-sm text-slate-500">No sources selected.<br>Turn on at least one source to build a digest.</div>`;
+  $('#preview').innerHTML=`<div class="fade"><div class="px-4 py-3 border-b border-line text-xs space-y-0.5"><p><span class="text-slate-400 w-12 inline-block">From</span>DigestSend &lt;digest@digestsend.com&gt;</p><p><span class="text-slate-400 w-12 inline-block">To</span>maya@acme.dev</p><p class="truncate"><span class="text-slate-400 w-12 inline-block">Subject</span><b>${esc(subj)}</b></p></div>
+  <div class="px-4 pb-4"><p class="pt-4 text-[13px] text-slate-600">Hi Maya, here's what moved in <b>${esc(st.ws)}</b> ${st.freq==='daily'?'since yesterday':'this week'}.</p>${body}
+  <div class="mt-5 pt-3 border-t border-line text-[11px] text-slate-400">You receive this because you're a member of ${esc(st.ws)}. <span class="underline">Manage notification settings</span> · <span class="underline">Unsubscribe</span></div></div></div>`;
+}
+function renderApp(){renderNav();renderPanel();renderPreview()}
+
+/* ---------- Static sections ---------- */
+$('#intGrid').innerHTML=[[ic.gh,'GitHub','PRs & releases','Merged pull requests, release notes and stale reviews.'],[ic.li,'Linear','Completed cycles & blockers','Cycle progress, finished issues and items flagged as blocked.'],[ic.ji,'Jira','Sprint velocity','Sprint burndown, velocity trend and carried-over tickets.'],[ic.sl,'Slack','Key thread summaries','Condensed summaries of threads in channels you choose.']].map(([i,n,t,d])=>`
+<div class="rounded-xl border border-line bg-white p-5 hover:shadow-md hover:-translate-y-0.5 transition">
+  <div class="flex items-center justify-between"><span class="h-10 w-10 rounded-lg border border-line grid place-items-center">${i}</span><span class="font-mono text-[10px] text-slate-500 border border-line rounded px-1.5 py-0.5">OAuth · read-only</span></div>
+  <h3 class="mt-4 font-semibold">${n}</h3><p class="text-sm text-brand-700 font-medium">${t}</p><p class="mt-2 text-sm text-slate-600">${d}</p></div>`).join('');
+$('#steps').innerHTML=[['Connect your workspace tools','Read-only OAuth scopes in under 2 minutes.'],['Set filtering & schedule rules','Choose repositories, project labels, and digest cadence.'],['Automated team delivery','Registered workspace members receive clean transactional & summary emails based on their individual notification settings.']].map(([t,d],i)=>`
+<li class="rounded-xl border border-line p-6 bg-white"><span class="h-8 w-8 rounded-full bg-brand-600 text-white grid place-items-center text-sm font-semibold">${i+1}</span><h3 class="mt-4 font-semibold">${t}</h3><p class="mt-2 text-sm text-slate-600">${d}</p></li>`).join('');
+
+const PLANS=[{n:'Starter',p:0,d:'For small teams getting started.',f:['Up to 5 workspace members','2 integrations','Weekly digests','Standard email delivery'],c:'Get started free',a:'signup'},
+{n:'Team',p:29,d:'For growing product & engineering teams.',f:['Unlimited workspace members','All integrations','Daily & custom event triggers','Priority support'],c:'Start 14-day trial',a:'signup',hot:true},
+{n:'Organization',p:79,d:'For companies with security requirements.',f:['SSO/SAML','Custom domain sending','Audit logs','Dedicated onboarding'],c:'Contact sales',a:'signup'}];
+let bill='m';
+function renderPlans(){
+  $$('.bill').forEach(b=>{const on=b.dataset.bill===bill;b.className='bill h-9 px-4 rounded-md font-medium '+(on?'bg-ink text-white':'text-slate-600 hover:text-ink');b.setAttribute('aria-selected',on)});
+  $('#plans').innerHTML=PLANS.map(p=>{const price=bill==='a'?Math.round(p.p*.8*100)/100:p.p;return `
+  <div class="relative rounded-xl border ${p.hot?'border-brand-600 ring-1 ring-brand-600':'border-line'} bg-white p-6 flex flex-col">
+    ${p.hot?'<span class="absolute -top-3 left-6 text-[11px] font-medium bg-brand-600 text-white rounded-full px-2.5 py-0.5">Most popular</span>':''}
+    <h3 class="font-semibold">${p.n}</h3><p class="text-sm text-slate-500 mt-1">${p.d}</p>
+    <p class="mt-5 flex items-baseline gap-1"><span class="text-4xl font-semibold tracking-tight whitespace-nowrap">$${price%1?price.toFixed(2):price}</span><span class="text-sm text-slate-500">/mo</span></p>
+    <p class="text-xs text-slate-500 h-4">${p.p&&bill==='a'?`Billed annually: $${(price*12).toFixed(0)}/yr`:p.p?'Billed monthly':'Free forever'}</p>
+    <ul class="mt-5 space-y-2.5 text-sm flex-1">${p.f.map(x=>`<li class="flex gap-2">${ic.check}<span>${x}</span></li>`).join('')}</ul>
+    <button data-plan="${p.n}" data-act="${p.a}" class="mt-6 h-10 rounded-md font-medium ${p.hot?'bg-brand-600 hover:bg-brand-700 text-white':'border border-line hover:bg-surf'}">${p.c}</button></div>`}).join('');
+}
+
+/* ---------- Legal ---------- */
+const LEGAL={
+privacy:['Privacy Policy',`<h3>1. Who we are</h3><p>DigestSend (“DigestSend”, “we”, “us”) provides a business-to-business software-as-a-service platform that compiles activity from a customer's connected work tools into summary emails for that customer's registered workspace members. Questions about this policy can be sent to support@digestsend.com.</p>
+<h3>2. Information we collect</h3><ul><li><b>Account data:</b> name, work email, workspace name and hashed password provided at sign-up.</li><li><b>Workspace data:</b> metadata and content read through read-only OAuth scopes from integrations you connect (for example pull request titles, issue statuses, selected Slack threads).</li><li><b>Delivery data:</b> email delivery events such as sent, delivered, bounced, opened and unsubscribed.</li><li><b>Usage data:</b> log data, device and browser information used to operate and secure the service.</li></ul>
+<h3>3. How we use information</h3><p>We use information only to provide the service: authenticating users, generating digests, delivering notifications to registered workspace members, honoring notification preferences, providing support and keeping the platform secure. We do not sell personal data and do not use workspace data for advertising.</p>
+<h3>4. Email communications</h3><p>DigestSend sends email only to people who are registered members of a customer workspace, or who have been invited by a workspace administrator and accepted that invitation. Every digest includes a link to manage notification settings and to unsubscribe. We also send transactional messages required to operate an account, such as verification and password reset emails. DigestSend does not send marketing email on behalf of customers and does not accept imported or purchased contact lists.</p>
+<h3>5. Sharing</h3><p>We share data only with sub-processors that help us run the service (hosting, email delivery, error monitoring), under written agreements that restrict use to providing services to us, and where required by law.</p>
+<h3>6. Retention</h3><p>Workspace content is retained while the workspace is active and deleted within 30 days after the workspace is closed. Delivery logs are kept for 90 days.</p>
+<h3>7. Security</h3><p>Data is encrypted in transit and at rest. Integration tokens are stored encrypted and scoped read-only. Security issues can be reported to security@digestsend.com.</p>
+<h3>8. Your rights</h3><p>Depending on your location you may have rights to access, correct, delete or export your personal data, and to object to certain processing. Contact support@digestsend.com to exercise them. Workspace members can change or stop digest emails at any time in their notification settings.</p>
+<h3>9. Changes</h3><p>We will notify workspace administrators by email before material changes take effect.</p>`],
+terms:['Terms of Service',`<h3>1. Agreement</h3><p>These Terms govern access to and use of DigestSend. By creating a workspace you confirm that you are entering into these Terms on behalf of an organization and that you have authority to bind it.</p>
+<h3>2. The service</h3><p>DigestSend is a B2B SaaS platform that reads activity from tools you connect and delivers summary and transactional notifications to registered members of your workspace. It is a team notification tool. It is not an email marketing, newsletter or bulk-mailing service.</p>
+<h3>3. Accounts and workspace members</h3><ul><li>You must provide accurate account information and keep credentials confidential.</li><li>Only people who belong to your organization or who you collaborate with on your projects may be added as workspace members.</li><li>Recipients must be registered members of your workspace or have accepted an invitation to it. You may not add email addresses obtained from third parties, purchased lists, scraped sources or marketing databases.</li></ul>
+<h3>4. Customer responsibilities</h3><p>You are responsible for the content of the tools you connect, for having the right to share that content with your workspace members, and for compliance with the Acceptable Use Policy, which forms part of these Terms.</p>
+<h3>5. Fees</h3><p>Paid plans are billed in advance monthly or annually. Trials convert to a paid plan only if you add a payment method. Fees are non-refundable except where required by law.</p>
+<h3>6. Suspension</h3><p>We may suspend sending or access if we reasonably believe the service is being used for unsolicited email, abuse, or in a way that harms recipients, our email infrastructure or other customers.</p>
+<h3>7. Data</h3><p>You own your workspace data. We process it only to provide the service as described in the Privacy Policy.</p>
+<h3>8. Warranties and liability</h3><p>The service is provided “as is” during public beta. To the extent permitted by law, our aggregate liability is limited to the fees paid in the twelve months before the claim.</p>
+<h3>9. Termination</h3><p>You may close your workspace at any time. We may terminate for material breach not cured within 30 days of notice, or immediately for abuse of the sending infrastructure.</p>
+<h3>10. Contact</h3><p>support@digestsend.com</p>`],
+aup:['Acceptable Use Policy',`<h3>Purpose</h3><p>DigestSend exists for permission-based notifications to registered members of a team workspace. This policy protects recipients, our customers and the reputation of our sending infrastructure.</p>
+<h3>Permitted use</h3><ul><li>Automated digests and summaries of work activity sent to registered workspace members.</li><li>Transactional account emails such as verification, invitations, password resets and billing notices.</li></ul>
+<h3>Prohibited use</h3><ul><li>Unsolicited bulk email, spam or any message sent to people who are not registered workspace members.</li><li>Uploading, importing or mailing to purchased, rented, scraped or third-party marketing lists.</li><li>Promotional, advertising or affiliate campaigns, including to existing customers of your business.</li><li>Phishing, malware, deceptive content, or impersonation of another person or organization.</li><li>Circumventing unsubscribe links, notification settings or sending limits.</li><li>Connecting integrations you are not authorized to access.</li></ul>
+<h3>Recipient controls</h3><p>Every digest includes notification settings and an unsubscribe link, which customers may not remove or disable. Unsubscribes are applied immediately.</p>
+<h3>Monitoring and enforcement</h3><p>We monitor bounce rates, complaint rates and sending patterns. Accounts that exceed industry-standard thresholds or violate this policy may be throttled, suspended or terminated without notice.</p>
+<h3>Reporting abuse</h3><p>Report suspected abuse to support@digestsend.com and security issues to security@digestsend.com.</p>`]};
+
+/* ---------- Modals ---------- */
+let lastFocus=null;
+function openM(id){closeAll();lastFocus=document.activeElement;const m=$('#m-'+id);m.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>m.querySelector('input,button')?.focus(),30)}
+function closeAll(){$$('.modal').forEach(m=>m.classList.remove('open'));document.body.style.overflow=''}
+function openLegal(k){const[t,b]=LEGAL[k];$('#lgTitle').textContent=t;$('#lgBody').innerHTML=b;$('#lgBody').scrollTop=0;$('#m-legal').classList.add('open');document.body.style.overflow='hidden'}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),2600)}
+function resetSignup(){$('#suTitle').textContent='Create your workspace';$$('#signupForm .border-red-500').forEach(i=>i.classList.remove('border-red-500','ring-1','ring-red-500'));$('#suForm').classList.remove('hidden');$('#suDone').classList.add('hidden');$('#suErr').classList.add('hidden')}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.open){if(t.dataset.open==='signup')resetSignup();openM(t.dataset.open);$('#mobileMenu').classList.add('hidden')}
+  else if(t.dataset.switch){if(t.dataset.switch==='signup')resetSignup();openM(t.dataset.switch)}
+  else if(t.hasAttribute('data-close')){if(t.closest('#m-legal')&&($('#m-signup').dataset.back==='1')){$('#m-legal').classList.remove('open');$('#m-signup').dataset.back='';return}closeAll();lastFocus?.focus?.()}
+  else if(t.dataset.legal){if(t.closest('#m-signup')){$('#m-signup').dataset.back='1';const[a,b]=LEGAL[t.dataset.legal];$('#lgTitle').textContent=a;$('#lgBody').innerHTML=b;$('#m-legal').classList.add('open');$('#m-legal').style.zIndex=65}else{$('#m-legal').style.zIndex='';openLegal(t.dataset.legal)}}
+  else if(t.dataset.view){st.view=t.dataset.view;renderNav();renderPanel()}
+  else if(t.dataset.src){st.src[t.dataset.src]=!st.src[t.dataset.src];renderPanel();renderPreview()}
+  else if(t.dataset.freq){st.freq=t.dataset.freq;renderPanel();renderPreview()}
+  else if(t.dataset.ws){st.ws=t.dataset.ws;$('#wsBtn span').textContent=t.dataset.ab;$('#wsBtn span+span').textContent=st.ws;$('#wsMenu').classList.add('hidden');renderPreview();toast('Switched to '+st.ws)}
+  else if(t.id==='wsBtn')$('#wsMenu').classList.toggle('hidden');
+  else if(t.id==='sendTest'){t.disabled=true;t.textContent='Sending…';setTimeout(()=>{renderPanel();toast('Test digest queued for maya@acme.dev (demo)')},800)}
+  else if(t.id==='connectJira')toast('Jira OAuth would open here (demo)');
+  else if(t.id==='invite')toast('Invite dialog: members must accept to receive digests (demo)');
+  else if(t.dataset.bill){bill=t.dataset.bill;renderPlans()}
+  else if(t.dataset.plan){if(t.dataset.act==='sales'){toast('Email sales@digestsend.com — we reply within 1 business day')}else{resetSignup();openM('signup');$('#suTitle').textContent=t.dataset.plan==='Team'?'Start your 14-day Team trial':'Create your workspace'}}
+  else if(t.id==='menuBtn'){const m=$('#mobileMenu');m.classList.toggle('hidden');t.setAttribute('aria-expanded',!m.classList.contains('hidden'))}
+  else if(t.id==='forgot'){const m=$('#liMsg');m.className='text-[13px] rounded-md px-3 py-2 border bg-brand-50 border-brand-100 text-brand-700';m.textContent='If an account exists for that email, a reset link is on its way.'}
+  else if(t.matches('a[href^="#"]'))$('#mobileMenu').classList.add('hidden');
+});
+$$('.modal').forEach(m=>m.addEventListener('mousedown',e=>{if(e.target===m){if(m.id==='m-legal'&&$('#m-signup').dataset.back==='1'){m.classList.remove('open');$('#m-signup').dataset.back='';return}closeAll()}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#m-legal').classList.contains('open')&&$('#m-signup').dataset.back==='1'){$('#m-legal').classList.remove('open');$('#m-signup').dataset.back=''}else closeAll()}});
+
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+$('#suWs').addEventListener('input',e=>{e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-')});
+function doSignup(){const form=$('#signupForm');const n=$('#suName').value.trim(),m=$('#suEmail').value.trim(),w=$('#suWs').value.replace(/^-|-$/g,''),p=$('#suPw').value,err=$('#suErr');
+  const free=/@(gmail|yahoo|hotmail|outlook|icloud)\./i.test(m);
+  const chk=[['#suName',!n,'Please enter your full name.'],['#suEmail',!emailOk(m),'Please enter a valid work email.'],['#suEmail',free,'Please use your work email address, not a personal mailbox.'],['#suWs',w.length<3,'Workspace name must be at least 3 characters (letters, numbers, hyphens).'],['#suPw',p.length<8,'Password must be at least 8 characters.'],['#suAgree',!$('#suAgree').checked,'Please accept the Terms of Service and Privacy Policy to continue.']];
+  $$('#signupForm input').forEach(i=>i.classList.remove('border-red-500','ring-1','ring-red-500'));
+  const bad=chk.find(c=>c[1]);
+  if(bad){const f=$(bad[0]);(f.id==='suWs'?f.parentElement:f).classList.add('border-red-500','ring-1','ring-red-500');err.textContent=bad[2];err.classList.remove('hidden');f.focus();err.scrollIntoView({block:'nearest'});return}
+  err.classList.add('hidden');const b=$('#suBtn');b.disabled=true;b.textContent='Creating workspace…';
+  setTimeout(()=>{b.disabled=false;b.textContent='Create Workspace';$('#suSent').textContent=m;$('#suForm').classList.add('hidden');$('#suDone').classList.remove('hidden');form.reset()},900);
+}
+function doLogin(){const m=$('#liEmail').value.trim(),p=$('#liPw').value,box=$('#liMsg'),b=$('#liBtn');
+  const bad=t=>{box.className='text-[13px] rounded-md px-3 py-2 border bg-red-50 border-red-100 text-red-600';box.textContent=t};
+  if(!emailOk(m))return bad('Please enter a valid email address.');
+  if(!p)return bad('Please enter your password.');
+  b.disabled=true;b.textContent='Signing in…';
+  setTimeout(()=>{b.disabled=false;b.textContent='Log in';bad('Invalid credentials or workspace not yet verified.')},800);
+}
+$('#suBtn').addEventListener('click',doSignup);$('#liBtn').addEventListener('click',doLogin);
+[['#signupForm',doSignup],['#loginForm',doLogin]].forEach(([f,fn])=>{const el=$(f);el.addEventListener('submit',e=>{e.preventDefault();fn()});el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();fn()}})});
+
+renderApp();renderPlans();
+}
+</script>
+</body>
+</html>
